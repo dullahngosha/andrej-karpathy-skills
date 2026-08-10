@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mfumo wa JBL - Idara ya Uhamiaji (TISD)</title>
+<style>
+:root{
+  --navy:#002046; --navy2:#013a7a; --yellow:#f8de3c; --bg:#f2f5f9; --card:#ffffff;
+  --text:#1c2733; --muted:#5b6b7b; --border:#e1e6ec; --danger:#c0392b; --ok:#1e824c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+a{color:inherit}
+#shell{display:flex;min-height:100vh}
+
+/* ---------- Sidebar ---------- */
+#sidebar{width:270px;flex-shrink:0;background:var(--navy);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:20}
+.brand{padding:20px 18px;border-bottom:1px solid rgba(255,255,255,.14)}
+.brand .badge{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:800;padding:3px 9px;border-radius:4px;font-size:11px;letter-spacing:.6px}
+.brand h1{font-size:15px;margin:10px 0 3px;line-height:1.35;font-weight:700}
+.brand p{font-size:11px;color:#b9c6d6;margin:0}
+nav.navlist{padding:8px 0;flex:1}
+nav.navlist .grp{padding:16px 18px 6px;font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:#8ea3ba;font-weight:700}
+nav.navlist a{display:flex;align-items:center;gap:10px;padding:10px 18px;color:#d7e2ee;text-decoration:none;font-size:13.5px;border-left:3px solid transparent;cursor:pointer}
+nav.navlist a:hover{background:rgba(255,255,255,.07)}
+nav.navlist a.active{background:rgba(248,222,60,.14);color:#fff;font-weight:700;border-left-color:var(--yellow)}
+.sidebar-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.14);font-size:11px;color:#9db0c4}
+#save-indicator{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#save-indicator .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0}
+#save-indicator.saving .dot{background:var(--yellow)}
+
+/* ---------- Main ---------- */
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#topbar{background:#fff;border-bottom:1px solid var(--border);padding:14px 26px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:10px}
+#topbar h2{margin:0;font-size:18px}
+#topbar .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+#view{padding:22px 26px 70px;flex:1}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px}
+.card h3{margin-top:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.card-head h3{margin:0}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:10px;padding:16px 18px}
+.kpi .v{font-size:27px;font-weight:800;line-height:1.1}
+.kpi .l{font-size:12px;color:#c9d7e6;margin-top:6px}
+.kpi.alt{background:linear-gradient(135deg,#a9740c,var(--yellow));color:#3a2e00}
+.kpi.alt .l{color:#5a4600}
+.kpi.gap{background:linear-gradient(135deg,#7a1f1f,#c0392b)}
+
+table{width:100%;border-collapse:collapse;font-size:12.8px}
+th,td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#eef2f7;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:#33465c}
+tbody tr:nth-child(even){background:#fafbfd}
+tr.total-row td{background:#fff3c4;font-weight:800}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+.tbl-wrap table{border:none}
+.tbl-wrap th:first-child, .tbl-wrap td:first-child{border-left:none}
+.num{text-align:right;white-space:nowrap}
+.center{text-align:center}
+
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:none;padding:9px 15px;border-radius:7px;cursor:pointer;font-size:13px;text-decoration:none;font-weight:600}
+.btn:hover{background:var(--navy2)}
+.btn.yellow{background:var(--yellow);color:var(--navy)}
+.btn.yellow:hover{background:#e9cd25}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--border)}
+.btn.ghost:hover{background:#eef2f7}
+.btn.danger{background:var(--danger)}
+.btn.danger:hover{background:#9c2e21}
+.btn.sm{padding:5px 11px;font-size:12px;border-radius:6px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+
+select,input[type=text],input[type=number],input[type=date],textarea{padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;width:100%;background:#fff;color:var(--text)}
+textarea{resize:vertical;min-height:60px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:700;color:#33465c;margin-bottom:5px}
+.field .hint{font-size:11px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+.fieldset-title{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--navy2);margin:16px 0 8px;border-bottom:2px solid var(--yellow);padding-bottom:4px}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(8,16,28,.6);display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto;z-index:100}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:680px;padding:24px}
+.modal h3{margin-top:0}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;border-top:1px solid var(--border);padding-top:14px}
+
+.badge-chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;background:#e7edf5;color:#33465c;font-weight:600}
+.muted{color:var(--muted);font-size:12.5px}
+.small{font-size:11.5px}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+.divlist{border:1px solid var(--border);border-radius:8px;margin-bottom:14px;overflow:hidden}
+.divlist-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#eef2f7;flex-wrap:wrap;gap:8px}
+.divlist-head b{font-size:14px}
+.seclist{padding:10px 14px}
+.secrow{display:flex;justify-content:space-between;align-items:center;padding:9px 8px;border-bottom:1px solid var(--border)}
+.secrow:last-child{border-bottom:none}
+.secrow .name{font-weight:600}
+.secrow .cnt{color:var(--muted);font-size:12px;margin-left:8px}
+.actionsrow{display:flex;gap:6px}
+
+.grand-footer{margin-top:10px;display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;background:#eef2f7;padding:10px 14px;border-radius:8px}
+
+.letterhead{text-align:center;margin-bottom:12px}
+.letterhead .flag{font-size:11px;letter-spacing:1.5px;color:#333;font-weight:700}
+.letterhead h4{margin:2px 0;font-size:13px;font-weight:700}
+.letterhead h2{margin:5px 0 2px;font-size:16px;letter-spacing:.4px}
+.letterhead .form-title{background:var(--navy);color:#fff;display:inline-block;padding:4px 14px;border-radius:4px;font-size:12.5px;font-weight:700;margin-top:6px}
+.formmeta{display:grid;grid-template-columns:1fr 1fr;gap:3px 24px;font-size:12px;margin:12px 0 14px;border-top:1.5px solid #222;border-bottom:1.5px solid #222;padding:7px 2px}
+.printfoot{margin-top:26px;display:flex;justify-content:space-between;font-size:12px}
+.printfoot .sig{width:42%;text-align:center}
+.printfoot .sig .line{border-top:1px solid #333;margin-top:34px;padding-top:5px}
+.gen-note{font-size:10.5px;color:#888;margin-top:18px;text-align:right}
+
+.bars{display:flex;flex-direction:column;gap:10px}
+.barrow .lbl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.barrow .track{background:#eef2f7;border-radius:6px;height:10px;overflow:hidden;position:relative}
+.barrow .fill{height:100%;border-radius:6px}
+.barrow .fill.current{background:var(--navy)}
+.barrow .fill.max{background:var(--yellow)}
+.legend{display:flex;gap:16px;font-size:12px;margin-top:10px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+#printArea{display:none}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:200;opacity:0;transform:translateY(8px);transition:all .25s}
+.toast.show{opacity:1;transform:translateY(0)}
+
+#menuToggle{display:none}
+@media (max-width:880px){
+  #sidebar{position:fixed;left:-270px;transition:left .2s;height:100vh}
+  #sidebar.open{left:0}
+  .grid2,.grid3{grid-template-columns:1fr}
+  #menuToggle{display:inline-flex}
+}
+
+@media print{
+  body *{visibility:hidden}
+  #printArea, #printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;top:0;left:0;width:100%;padding:6mm}
+  @page{size:A4 landscape;margin:10mm}
+}
+</style>
+</head>
+<body>
+<div id="shell">
+  <aside id="sidebar">
+    <div class="brand">
+      <span class="badge">TISD - VOTE 93</span>
+      <h1>Mfumo wa Job Listing (JBL)</h1>
+      <p>Idara ya Uhamiaji &middot; Wizara ya Mambo ya Ndani</p>
+    </div>
+    <nav class="navlist" id="navlist">
+      <div class="grp">Muhtasari</div>
+      <a data-r="/dashboard" href="#/dashboard">Dashibodi</a>
+      <div class="grp">Muundo wa Taasisi</div>
+      <a data-r="/muundo" href="#/muundo">Idara &amp; Vitengo (Divisions/Sections)</a>
+      <div class="grp">Fomu za JBL</div>
+      <a data-r="/jbl1" href="#/jbl1">JBL FOMU NA. 1 &ndash; Chanzo cha Takwimu</a>
+      <a data-r="/jbl2" href="#/jbl2">JBL FOMU NA. 2 &ndash; Muhtasari wa Kitengo</a>
+      <a data-r="/jbl3" href="#/jbl3">JBL FOMU NA. 3 &ndash; Muhtasari wa Idara</a>
+      <a data-r="/jbl4" href="#/jbl4">JBL FOMU NA. 4 &ndash; Jumla Kuu (Idara Nzima)</a>
+      <div class="grp">Data</div>
+      <a data-r="/data" href="#/data">Mipangilio &amp; Hifadhi (Backup)</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div id="save-indicator"><span class="dot"></span><span id="save-text">Imehifadhiwa</span></div>
+      <div id="save-time">-</div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <div>
+        <button id="menuToggle" class="btn ghost sm" onclick="document.getElementById('sidebar').classList.toggle('open')">&#9776;</button>
+        <h2 id="pageTitle">Dashibodi</h2>
+        <div class="sub" id="pageSub">Muhtasari wa jumla wa Job Listing</div>
+      </div>
+      <div class="muted small" id="orgLine"></div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================================
+   MFUMO WA JBL (JOB LISTING) - TISD
+   JBL FOMU 1  = chanzo cha takwimu (source data) - kila nafasi/cheo kwa
+                 kila Kitengo (Section): majukumu, idadi ya sasa, kiwango
+                 cha chini/juu kinachopendekezwa (HQ na Vituo vya Nje).
+   JBL FOMU 2  = muhtasari wa Kitengo (Section) - jumla kwa kila nafasi,
+                 inakokotolewa moja kwa moja kutoka JBL FOMU 1.
+   JBL FOMU 3  = muhtasari wa Idara (Division) - jumla ya Vitengo vyote
+                 vilivyo ndani ya Idara, kutoka JBL FOMU 1/2.
+   JBL FOMU 4  = jumla kuu ya Idara nzima (Department) - "total sum
+                 summary" - jumla ya Idara zote.
+   Data huhifadhiwa localStorage (offline, faili moja, bila seva).
+   ========================================================================= */
+
+var STORAGE_KEY = 'jbl_tisd_v1';
+var DB = null;
+
+/* ---------------- helpers ---------------- */
+function uid(p){ return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function num(v){ var x = Number(v); return isFinite(x) ? x : 0; }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function nl2br(s){ return esc(s).replace(/\n/g,'<br>'); }
+function fmtDate(d){
+  if(!d) return '-';
+  var dt = new Date(d);
+  if(isNaN(dt)) return '-';
+  return String(dt.getDate()).padStart(2,'0') + '/' + String(dt.getMonth()+1).padStart(2,'0') + '/' + dt.getFullYear();
+}
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $all(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+function toast(msg){
+  var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._h); toast._h = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+/* ---------------- seed / sample data ---------------- */
+function seed(){
+  var d1 = uid('div'), s1 = uid('sec'), s2 = uid('sec');
+  var d2 = uid('div'), s3 = uid('sec');
+  return {
+    meta:{
+      ministry:'WIZARA YA MAMBO YA NDANI YA NCHI (MINISTRY OF HOME AFFAIRS)',
+      organisation:'IDARA YA UHAMIAJI (IMMIGRATION DEPARTMENT - TISD)',
+      vote:'93',
+      preparedBy:'',
+      updatedAt:null
+    },
+    divisions:[
+      {
+        id:d1,
+        name:'Idara ya Visa, Vibali na Ruhusa (Visa, Passes and Permits)',
+        sections:[
+          {
+            id:s1,
+            name:'Kitengo cha Visa na Vibali (Visa & Passes Section)',
+            positions:[
+              {id:uid('pos'), position:'ASSISTANT COMMISSIONER OF IMMIGRATION - VISA & PASSES', activities:'Kutoa mwelekeo katika utengenezaji wa sera za Visa na Vibali;\nKusimamia na kufuatilia shughuli zote za utoaji wa Visa na Vibali;\nKuandaa taarifa za utendaji na kuziwasilisha kwa mamlaka husika;', currentHQ:1, currentOutposts:0, minHQ:1, minOutposts:0, maxHQ:1, maxOutposts:0, criteria:''},
+              {id:uid('pos'), position:'SENIOR SUPERINTENDENT OF IMMIGRATION', activities:'Kusimamia shughuli za kila siku za utoaji wa Visa na Vibali;\nKuchambua na kupendekeza maombi ya Visa;', currentHQ:1, currentOutposts:0, minHQ:1, minOutposts:0, maxHQ:2, maxOutposts:0, criteria:'1 - Kwa Visa, 1 - Kwa Vibali'},
+              {id:uid('pos'), position:'INSPECTOR OF IMMIGRATION', activities:'Kuchambua maombi ya Visa na kutoa mapendekezo;\nKuandaa taarifa za wiki na mwezi;', currentHQ:3, currentOutposts:1, minHQ:2, minOutposts:2, maxHQ:4, maxOutposts:2, criteria:''}
+            ]
+          },
+          {
+            id:s2,
+            name:'Kitengo cha Ruhusa (Permits Section)',
+            positions:[
+              {id:uid('pos'), position:'SUPERINTENDENT OF IMMIGRATION', activities:'Kusimamia utoaji wa Ruhusa za Ukaazi;\nKushauri kuhusu masuala ya ruhusa za ukaazi;', currentHQ:2, currentOutposts:0, minHQ:2, minOutposts:0, maxHQ:3, maxOutposts:0, criteria:''},
+              {id:uid('pos'), position:'ASSISTANT INSPECTOR OF IMMIGRATION', activities:'Kupokea na kuhakiki maombi ya vibali;\nKuandaa vibali vilivyoidhinishwa;', currentHQ:4, currentOutposts:2, minHQ:3, minOutposts:3, maxHQ:5, maxOutposts:3, criteria:''}
+            ]
+          }
+        ]
+      },
+      {
+        id:d2,
+        name:'Idara ya Usimamizi wa Mipaka (Border Management and Control)',
+        sections:[
+          {
+            id:s3,
+            name:'Kitengo cha Doria (Patrol Section)',
+            positions:[
+              {id:uid('pos'), position:'SUPERINTENDENT OF IMMIGRATION', activities:'Kuongoza na kusimamia doria za ulinzi wa mipaka;\nKuratibu operesheni za pamoja na vyombo vingine vya ulinzi;', currentHQ:0, currentOutposts:6, minHQ:0, minOutposts:7, maxHQ:0, maxOutposts:9, criteria:''},
+              {id:uid('pos'), position:'CORPORAL OF IMMIGRATION', activities:'Kufanya doria na ukaguzi wa maeneo ya mipakani;\nKukamata na kushughulikia wahamiaji haramu;', currentHQ:0, currentOutposts:14, minHQ:0, minOutposts:16, maxHQ:0, maxOutposts:20, criteria:''}
+            ]
+          }
+        ]
+      }
+    ]
+  };
+}
+
+/* ---------------- storage ---------------- */
+function load(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    DB = raw ? JSON.parse(raw) : seed();
+  }catch(e){ DB = seed(); }
+  if(!DB || !DB.meta || !DB.divisions) DB = seed();
+}
+function save(silent){
+  DB.meta.updatedAt = new Date().toISOString();
+  var ind = $('#save-indicator');
+  if(ind) ind.classList.add('saving');
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+  }catch(e){
+    toast('Hifadhi imeshindwa: nafasi ya kuhifadhi (localStorage) imejaa au haipo.');
+  }
+  setTimeout(function(){
+    if(ind) ind.classList.remove('saving');
+    var st = $('#save-time');
+    if(st) st.textContent = 'Ilihifadhiwa: ' + new Date().toLocaleTimeString('sw-TZ');
+  }, 180);
+  if(!silent) refreshOrgLine();
+}
+function refreshOrgLine(){
+  var el = $('#orgLine');
+  if(el) el.textContent = (DB.meta.organisation||'') + ' | VOTE ' + (DB.meta.vote||'');
+}
+
+/* ---------------- data access helpers ---------------- */
+function findDivision(id){ return DB.divisions.find(function(d){ return d.id === id; }); }
+function findSection(divisionId, sectionId){
+  var d = findDivision(divisionId);
+  return d ? d.sections.find(function(s){ return s.id === sectionId; }) : null;
+}
+function findPositionCtx(posId){
+  for(var i=0;i<DB.divisions.length;i++){
+    var d = DB.divisions[i];
+    for(var j=0;j<d.sections.length;j++){
+      var s = d.sections[j];
+      for(var k=0;k<s.positions.length;k++){
+        if(s.positions[k].id === posId) return {division:d, section:s, position:s.positions[k]};
+      }
+    }
+  }
+  return null;
+}
+function allPositionsFlat(){
+  var out = [];
+  DB.divisions.forEach(function(d){
+    d.sections.forEach(function(s){
+      s.positions.forEach(function(p){
+        out.push(Object.assign({}, p, {divisionId:d.id, divisionName:d.name, sectionId:s.id, sectionName:s.name}));
+      });
+    });
+  });
+  return out;
+}
+function sectionsOf(divisionId){
+  var d = findDivision(divisionId);
+  return d ? d.sections : [];
+}
+function totals(rows){
+  return rows.reduce(function(t,r){
+    t.currentHQ += num(r.currentHQ); t.currentOutposts += num(r.currentOutposts);
+    t.minHQ += num(r.minHQ); t.minOutposts += num(r.minOutposts);
+    t.maxHQ += num(r.maxHQ); t.maxOutposts += num(r.maxOutposts);
+    return t;
+  }, {currentHQ:0,currentOutposts:0,minHQ:0,minOutposts:0,maxHQ:0,maxOutposts:0});
+}
+function withTotal(t){
+  return Object.assign({}, t, {
+    currentTotal: t.currentHQ + t.currentOutposts,
+    minTotal: t.minHQ + t.minOutposts,
+    maxTotal: t.maxHQ + t.maxOutposts
+  });
+}
+/* Group rows by Position/Designation (case-insensitive, trimmed) and sum numeric fields.
+   This is exactly how JBL FOMU 2/3/4 are derived from JBL FOMU 1. */
+function aggregateByPosition(rows){
+  var map = {};
+  var order = [];
+  rows.forEach(function(r){
+    var key = (r.position||'').trim().toUpperCase() || '(HAIJAJAZWA)';
+    if(!map[key]){
+      map[key] = {position:(r.position||'').trim() || '(Haijajazwa)', currentHQ:0,currentOutposts:0,minHQ:0,minOutposts:0,maxHQ:0,maxOutposts:0, remarks:[]};
+      order.push(key);
+    }
+    var g = map[key];
+    g.currentHQ += num(r.currentHQ); g.currentOutposts += num(r.currentOutposts);
+    g.minHQ += num(r.minHQ); g.minOutposts += num(r.minOutposts);
+    g.maxHQ += num(r.maxHQ); g.maxOutposts += num(r.maxOutposts);
+    if(r.criteria && r.criteria.trim()) g.remarks.push(r.criteria.trim());
+  });
+  return order.map(function(k){
+    var g = map[k];
+    return withTotal(Object.assign({}, g, {remarks: Array.from(new Set(g.remarks)).join('; ')}));
+  });
+}
+
+/* =========================================================================
+   ROUTER
+   ========================================================================= */
+var ROUTES = {
+  '/dashboard': {title:'Dashibodi', sub:'Muhtasari wa jumla wa Job Listing (JBL)', render:renderDashboard},
+  '/muundo':    {title:'Muundo wa Taasisi', sub:'Simamia Idara (Divisions) na Vitengo (Sections)', render:renderMuundo},
+  '/jbl1':      {title:'JBL FOMU NA. 1', sub:'Chanzo cha Takwimu - Majukumu na Idadi ya Nafasi kwa kila Kitengo', render:renderJBL1},
+  '/jbl2':      {title:'JBL FOMU NA. 2', sub:'Muhtasari wa Kitengo (Section) - inatokana moja kwa moja na JBL FOMU 1', render:renderJBL2},
+  '/jbl3':      {title:'JBL FOMU NA. 3', sub:'Muhtasari wa Idara (Division) - jumla ya Vitengo vyote', render:renderJBL3},
+  '/jbl4':      {title:'JBL FOMU NA. 4', sub:'Jumla Kuu ya Idara Nzima (Department Grand Total)', render:renderJBL4},
+  '/data':      {title:'Mipangilio &amp; Hifadhi', sub:'Taarifa za taasisi, nakala (backup) na urejeshaji wa data', render:renderData}
+};
+function currentHash(){
+  var h = location.hash.replace('#','');
+  return ROUTES[h] ? h : '/dashboard';
+}
+function route(){
+  var h = currentHash();
+  var r = ROUTES[h];
+  $('#pageTitle').innerHTML = r.title;
+  $('#pageSub').innerHTML = r.sub;
+  $all('nav.navlist a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-r') === h); });
+  $('#view').innerHTML = '';
+  r.render($('#view'));
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+
+/* =========================================================================
+   MODAL
+   ========================================================================= */
+function openModal(html, onOpen){
+  closeModal();
+  var bd = document.createElement('div');
+  bd.className = 'modal-backdrop';
+  bd.id = 'modalBackdrop';
+  bd.innerHTML = '<div class="modal">' + html + '</div>';
+  bd.addEventListener('click', function(e){ if(e.target === bd) closeModal(); });
+  document.body.appendChild(bd);
+  if(onOpen) onOpen(bd);
+}
+function closeModal(){ var bd = $('#modalBackdrop'); if(bd) bd.remove(); }
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
+
+/* =========================================================================
+   PAGE: DASHBOARD
+   ========================================================================= */
+function renderDashboard(mount){
+  var rows = allPositionsFlat();
+  var t = withTotal(totals(rows));
+  var nDiv = DB.divisions.length;
+  var nSec = DB.divisions.reduce(function(a,d){ return a + d.sections.length; }, 0);
+  var gapMin = t.minTotal - t.currentTotal;
+  var gapMax = t.maxTotal - t.currentTotal;
+
+  var kpis = ''
+    + kpi(t.currentTotal, 'Nafasi Zilizopo Sasa (Current)')
+    + kpi(t.minTotal, 'Kiwango cha Chini Kinachopendekezwa (Min Proposed)')
+    + kpi(t.maxTotal, 'Kiwango cha Juu Kinachopendekezwa (Max Proposed)', 'alt')
+    + kpi((gapMax>=0?'+':'') + gapMax, 'Pengo la Watumishi (Max - Current)', 'gap')
+    + kpi(nDiv, 'Idadi ya Idara (Divisions)')
+    + kpi(nSec, 'Idadi ya Vitengo (Sections)')
+    + kpi(rows.length, 'Idadi ya Kumbukumbu za JBL FOMU 1');
+
+  var byDiv = DB.divisions.map(function(d){
+    var drows = [];
+    d.sections.forEach(function(s){ s.positions.forEach(function(p){ drows.push(p); }); });
+    return {name:d.name, t: withTotal(totals(drows))};
+  });
+  var maxScale = Math.max(1, Math.max.apply(null, byDiv.map(function(x){ return x.t.maxTotal; }).concat([1])));
+  var bars = byDiv.length ? byDiv.map(function(x){
+    var curPct = Math.round(x.t.currentTotal / maxScale * 100);
+    var maxPct = Math.round(x.t.maxTotal / maxScale * 100);
+    return '<div class="barrow">'
+      + '<div class="lbl"><span>' + esc(x.name) + '</span><span class="muted">Sasa: ' + x.t.currentTotal + ' &middot; Juu: ' + x.t.maxTotal + '</span></div>'
+      + '<div class="track"><div class="fill max" style="width:' + maxPct + '%"></div></div>'
+      + '<div class="track" style="margin-top:3px"><div class="fill current" style="width:' + curPct + '%"></div></div>'
+      + '</div>';
+  }).join('') : '<div class="empty">Bado hakuna Idara. Nenda kwenye "Muundo wa Taasisi" kuanza.</div>';
+
+  mount.innerHTML =
+    '<div class="kpis">' + kpis + '</div>'
+    + '<div class="card">'
+      + '<div class="card-head"><h3>Ulinganisho wa Idara: Nafasi za Sasa dhidi ya Kiwango cha Juu Kinachopendekezwa</h3></div>'
+      + '<div class="bars">' + bars + '</div>'
+      + '<div class="legend"><span><i style="background:var(--yellow)"></i> Kiwango cha Juu Kinachopendekezwa</span><span><i style="background:var(--navy)"></i> Nafasi za Sasa</span></div>'
+    + '</div>'
+    + '<div class="card">'
+      + '<div class="card-head"><h3>Jinsi Fomu za JBL Zinavyoendana</h3></div>'
+      + '<p class="muted">JBL FOMU 1 ndicho chanzo pekee cha takwimu - unajaza majukumu na idadi ya nafasi kwa kila Kitengo (Section). '
+      + 'JBL FOMU 2 (muhtasari wa Kitengo), JBL FOMU 3 (muhtasari wa Idara) na JBL FOMU 4 (jumla kuu ya Idara nzima) '
+      + 'zote zinakokotolewa moja kwa moja kutoka JBL FOMU 1 - hakuna kuingiza data mara mbili, hivyo takwimu zinabaki sahihi na zinazoendana kila wakati.</p>'
+      + '<div class="tbl-wrap"><table><thead><tr><th>Fomu</th><th>Kazi Yake</th><th>Chanzo cha Data</th></tr></thead><tbody>'
+      + '<tr><td><b>JBL FOMU 1</b></td><td>Kuingiza majukumu na idadi ya nafasi kwa kila cheo, kwa kila Kitengo</td><td>Data huingizwa moja kwa moja (chanzo)</td></tr>'
+      + '<tr><td><b>JBL FOMU 2</b></td><td>Muhtasari wa Kitengo (Section) - jumla ya kila cheo</td><td>Inakokotolewa kutoka JBL FOMU 1</td></tr>'
+      + '<tr><td><b>JBL FOMU 3</b></td><td>Muhtasari wa Idara (Division) - jumla ya Vitengo vyote vya Idara</td><td>Inakokotolewa kutoka JBL FOMU 1</td></tr>'
+      + '<tr><td><b>JBL FOMU 4</b></td><td>Jumla Kuu ya Idara Nzima (jumla ya Idara zote - total sum)</td><td>Inakokotolewa kutoka JBL FOMU 1</td></tr>'
+      + '</tbody></table></div>'
+    + '</div>';
+}
+function kpi(v, l, cls){
+  return '<div class="kpi' + (cls?' '+cls:'') + '"><div class="v">' + esc(v) + '</div><div class="l">' + esc(l) + '</div></div>';
+}
+
+/* =========================================================================
+   PAGE: MUUNDO (Divisions / Sections)
+   ========================================================================= */
+function renderMuundo(mount){
+  var html = '<div class="toolbar"><button class="btn yellow" onclick="openDivisionForm()">+ Ongeza Idara Mpya (Division)</button></div>';
+  if(!DB.divisions.length){
+    html += '<div class="card"><div class="empty">Bado hakuna Idara iliyosajiliwa. Anza kwa kuongeza Idara mpya.</div></div>';
+  } else {
+    DB.divisions.forEach(function(d){
+      var nPos = d.sections.reduce(function(a,s){ return a + s.positions.length; }, 0);
+      html += '<div class="divlist">'
+        + '<div class="divlist-head">'
+          + '<div><b>' + esc(d.name) + '</b><div class="small muted">' + d.sections.length + ' Vitengo &middot; ' + nPos + ' kumbukumbu za JBL FOMU 1</div></div>'
+          + '<div class="actionsrow">'
+            + '<button class="btn ghost sm" onclick="openSectionForm(\'' + d.id + '\')">+ Ongeza Kitengo</button>'
+            + '<button class="btn ghost sm" onclick="openDivisionForm(\'' + d.id + '\')">Hariri</button>'
+            + '<button class="btn danger sm" onclick="deleteDivision(\'' + d.id + '\')">Futa Idara</button>'
+          + '</div>'
+        + '</div>'
+        + '<div class="seclist">'
+        + (d.sections.length ? d.sections.map(function(s){
+            return '<div class="secrow"><div><span class="name">' + esc(s.name) + '</span><span class="cnt">(' + s.positions.length + ' nafasi)</span></div>'
+              + '<div class="actionsrow">'
+              + '<button class="btn ghost sm" onclick="openSectionForm(\'' + d.id + '\',\'' + s.id + '\')">Hariri</button>'
+              + '<button class="btn danger sm" onclick="deleteSection(\'' + d.id + '\',\'' + s.id + '\')">Futa</button>'
+              + '</div></div>';
+          }).join('') : '<div class="muted small" style="padding:6px 4px">Hakuna Kitengo bado.</div>')
+        + '</div></div>';
+    });
+  }
+  mount.innerHTML = html;
+}
+function openDivisionForm(divisionId){
+  var d = divisionId ? findDivision(divisionId) : null;
+  openModal(
+    '<h3>' + (d ? 'Hariri Idara' : 'Ongeza Idara Mpya') + '</h3>'
+    + '<div class="field"><label>Jina la Idara (Division)</label>'
+    + '<input type="text" id="fDivName" value="' + (d ? esc(d.name) : '') + '" placeholder="mfano: Idara ya Visa, Vibali na Ruhusa"></div>'
+    + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Ghairi</button>'
+    + '<button class="btn yellow" onclick="saveDivision(' + (d?"'"+d.id+"'":'null') + ')">Hifadhi</button></div>'
+  );
+}
+function saveDivision(divisionId){
+  var name = $('#fDivName').value.trim();
+  if(!name){ toast('Tafadhali jaza jina la Idara.'); return; }
+  if(divisionId){
+    findDivision(divisionId).name = name;
+  } else {
+    DB.divisions.push({id:uid('div'), name:name, sections:[]});
+  }
+  save(); closeModal(); route(); toast('Idara imehifadhiwa.');
+}
+function deleteDivision(divisionId){
+  var d = findDivision(divisionId);
+  var nPos = d.sections.reduce(function(a,s){ return a + s.positions.length; }, 0);
+  var msg = 'Una uhakika unataka kufuta Idara "' + d.name + '"?';
+  if(nPos) msg += '\n\nHii itafuta pia Vitengo ' + d.sections.length + ' na kumbukumbu ' + nPos + ' za JBL FOMU 1 zilizomo ndani yake.';
+  if(!confirm(msg)) return;
+  DB.divisions = DB.divisions.filter(function(x){ return x.id !== divisionId; });
+  save(); route(); toast('Idara imefutwa.');
+}
+function openSectionForm(divisionId, sectionId){
+  var s = sectionId ? findSection(divisionId, sectionId) : null;
+  openModal(
+    '<h3>' + (s ? 'Hariri Kitengo' : 'Ongeza Kitengo Kipya') + '</h3>'
+    + '<div class="field"><label>Jina la Kitengo (Section)</label>'
+    + '<input type="text" id="fSecName" value="' + (s ? esc(s.name) : '') + '" placeholder="mfano: Kitengo cha Visa na Vibali"></div>'
+    + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Ghairi</button>'
+    + '<button class="btn yellow" onclick="saveSection(\'' + divisionId + '\',' + (s?"'"+s.id+"'":'null') + ')">Hifadhi</button></div>'
+  );
+}
+function saveSection(divisionId, sectionId){
+  var name = $('#fSecName').value.trim();
+  if(!name){ toast('Tafadhali jaza jina la Kitengo.'); return; }
+  var d = findDivision(divisionId);
+  if(sectionId){
+    findSection(divisionId, sectionId).name = name;
+  } else {
+    d.sections.push({id:uid('sec'), name:name, positions:[]});
+  }
+  save(); closeModal(); route(); toast('Kitengo kimehifadhiwa.');
+}
+function deleteSection(divisionId, sectionId){
+  var s = findSection(divisionId, sectionId);
+  var msg = 'Una uhakika unataka kufuta Kitengo "' + s.name + '"?';
+  if(s.positions.length) msg += '\n\nHii itafuta pia kumbukumbu ' + s.positions.length + ' za JBL FOMU 1 zilizomo ndani yake.';
+  if(!confirm(msg)) return;
+  var d = findDivision(divisionId);
+  d.sections = d.sections.filter(function(x){ return x.id !== sectionId; });
+  save(); route(); toast('Kitengo kimefutwa.');
+}
+
+/* =========================================================================
+   PAGE: JBL FOMU 1  (source data entry)
+   ========================================================================= */
+var jbl1Filter = {divisionId:'', sectionId:''};
+function renderJBL1(mount){
+  if(!DB.divisions.length){
+    mount.innerHTML = '<div class="card"><div class="empty">Bado hakuna Idara/Kitengo. Nenda kwenye "Muundo wa Taasisi" kuanzisha Idara na Vitengo kabla ya kujaza JBL FOMU 1.'
+      + '<br><br><a class="btn yellow" href="#/muundo">Nenda Muundo wa Taasisi</a></div></div>';
+    return;
+  }
+  if(!jbl1Filter.divisionId || !findDivision(jbl1Filter.divisionId)) jbl1Filter.divisionId = DB.divisions[0].id;
+  var secs = sectionsOf(jbl1Filter.divisionId);
+  if(!secs.find(function(s){ return s.id === jbl1Filter.sectionId; })) jbl1Filter.sectionId = secs.length ? secs[0].id : '';
+
+  var divOpts = DB.divisions.map(function(d){ return '<option value="' + d.id + '"' + (d.id===jbl1Filter.divisionId?' selected':'') + '>' + esc(d.name) + '</option>'; }).join('');
+  var secOpts = secs.map(function(s){ return '<option value="' + s.id + '"' + (s.id===jbl1Filter.sectionId?' selected':'') + '>' + esc(s.name) + '</option>'; }).join('');
+
+  var section = jbl1Filter.sectionId ? findSection(jbl1Filter.divisionId, jbl1Filter.sectionId) : null;
+
+  var html = '<div class="card">'
+    + '<div class="toolbar">'
+      + '<div class="field" style="min-width:260px;margin-bottom:0"><label>Idara (Division)</label>'
+        + '<select onchange="jbl1Filter.divisionId=this.value; jbl1Filter.sectionId=\'\'; route()">' + divOpts + '</select></div>'
+      + '<div class="field" style="min-width:260px;margin-bottom:0"><label>Kitengo (Section)</label>'
+        + (secs.length ? '<select onchange="jbl1Filter.sectionId=this.value; route()">' + secOpts + '</select>' : '<select disabled><option>Hakuna Kitengo</option></select>') + '</div>'
+      + '<button class="btn yellow" ' + (section?'':'disabled') + ' onclick="openPositionForm(\'' + jbl1Filter.divisionId + '\',\'' + jbl1Filter.sectionId + '\')">+ Ongeza Nafasi</button>'
+      + '<button class="btn ghost" ' + (section && section.positions.length?'':'disabled') + ' onclick="printJBL1(\'' + jbl1Filter.divisionId + '\',\'' + jbl1Filter.sectionId + '\')">Chapisha JBL FOMU 1</button>'
+    + '</div>';
+
+  if(!section){
+    html += '<div class="empty">Chagua/ongeza Kitengo kwanza kwenye "Muundo wa Taasisi".</div>';
+  } else if(!section.positions.length){
+    html += '<div class="empty">Bado hakuna nafasi zilizoingizwa kwa Kitengo hiki. Bofya "+ Ongeza Nafasi" kuanza.</div>';
+  } else {
+    html += '<div class="tbl-wrap"><table><thead><tr>'
+      + '<th style="width:34px">S/N</th><th>Nafasi/Cheo (Position)</th><th>Majukumu (Activities)</th>'
+      + '<th class="num">Sasa HQ</th><th class="num">Sasa Nje</th>'
+      + '<th class="num">Chini HQ</th><th class="num">Chini Nje</th>'
+      + '<th class="num">Juu HQ</th><th class="num">Juu Nje</th>'
+      + '<th>Vigezo/Maelezo</th><th style="width:120px">Hatua</th>'
+      + '</tr></thead><tbody>';
+    section.positions.forEach(function(p, i){
+      html += '<tr>'
+        + '<td class="center">' + (i+1) + '</td>'
+        + '<td><b>' + esc(p.position) + '</b></td>'
+        + '<td class="small">' + nl2br(p.activities) + '</td>'
+        + '<td class="num">' + num(p.currentHQ) + '</td><td class="num">' + num(p.currentOutposts) + '</td>'
+        + '<td class="num">' + num(p.minHQ) + '</td><td class="num">' + num(p.minOutposts) + '</td>'
+        + '<td class="num">' + num(p.maxHQ) + '</td><td class="num">' + num(p.maxOutposts) + '</td>'
+        + '<td class="small">' + nl2br(p.criteria) + '</td>'
+        + '<td><div class="actionsrow"><button class="btn ghost sm" onclick="openPositionForm(\'' + jbl1Filter.divisionId + '\',\'' + jbl1Filter.sectionId + '\',\'' + p.id + '\')">Hariri</button>'
+        + '<button class="btn danger sm" onclick="deletePosition(\'' + p.id + '\')">Futa</button></div></td>'
+        + '</tr>';
+    });
+    var t = withTotal(totals(section.positions));
+    html += '<tr class="total-row"><td colspan="3">JUMLA (SECTION TOTAL)</td>'
+      + '<td class="num">' + t.currentHQ + '</td><td class="num">' + t.currentOutposts + '</td>'
+      + '<td class="num">' + t.minHQ + '</td><td class="num">' + t.minOutposts + '</td>'
+      + '<td class="num">' + t.maxHQ + '</td><td class="num">' + t.maxOutposts + '</td><td></td><td></td></tr>';
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+  mount.innerHTML = html;
+}
+function openPositionForm(divisionId, sectionId, positionId){
+  var existing = positionId ? findSection(divisionId, sectionId).positions.find(function(p){ return p.id === positionId; }) : null;
+  var divOpts = DB.divisions.map(function(d){ return '<option value="' + d.id + '"' + (d.id===divisionId?' selected':'') + '>' + esc(d.name) + '</option>'; }).join('');
+  var secOpts = sectionsOf(divisionId).map(function(s){ return '<option value="' + s.id + '"' + (s.id===sectionId?' selected':'') + '>' + esc(s.name) + '</option>'; }).join('');
+  var p = existing || {position:'',activities:'',currentHQ:0,currentOutposts:0,minHQ:0,minOutposts:0,maxHQ:0,maxOutposts:0,criteria:''};
+  openModal(
+    '<h3>' + (existing ? 'Hariri Nafasi (JBL FOMU 1)' : 'Ongeza Nafasi Mpya (JBL FOMU 1)') + '</h3>'
+    + '<div class="grid2">'
+      + '<div class="field"><label>Idara (Division)</label><select id="fPosDiv" onchange="refreshPosSectionOptions()">' + divOpts + '</select></div>'
+      + '<div class="field"><label>Kitengo (Section)</label><select id="fPosSec">' + secOpts + '</select></div>'
+    + '</div>'
+    + '<div class="field"><label>Nafasi/Cheo (Position / Designation)</label>'
+      + '<input type="text" id="fPosName" value="' + esc(p.position) + '" placeholder="mfano: SUPERINTENDENT OF IMMIGRATION"></div>'
+    + '<div class="field"><label>Majukumu (Activities Undertaken)</label>'
+      + '<textarea id="fPosAct" placeholder="Andika kila jukumu mstari mpya">' + esc(p.activities) + '</textarea></div>'
+    + '<div class="fieldset-title">Idadi ya Sasa (Current as per Actual Establishment)</div>'
+    + '<div class="grid2">'
+      + '<div class="field"><label>HQ (Makao Makuu)</label><input type="number" min="0" id="fCurHQ" value="' + num(p.currentHQ) + '"></div>'
+      + '<div class="field"><label>Vituo vya Nje (Out Posts)</label><input type="number" min="0" id="fCurOP" value="' + num(p.currentOutposts) + '"></div>'
+    + '</div>'
+    + '<div class="fieldset-title">Kiwango cha Chini Kinachopendekezwa (Minimum Proposed)</div>'
+    + '<div class="grid2">'
+      + '<div class="field"><label>HQ (Makao Makuu)</label><input type="number" min="0" id="fMinHQ" value="' + num(p.minHQ) + '"></div>'
+      + '<div class="field"><label>Vituo vya Nje (Out Posts)</label><input type="number" min="0" id="fMinOP" value="' + num(p.minOutposts) + '"></div>'
+    + '</div>'
+    + '<div class="fieldset-title">Kiwango cha Juu Kinachopendekezwa (Maximum Proposed)</div>'
+    + '<div class="grid2">'
+      + '<div class="field"><label>HQ (Makao Makuu)</label><input type="number" min="0" id="fMaxHQ" value="' + num(p.maxHQ) + '"></div>'
+      + '<div class="field"><label>Vituo vya Nje (Out Posts)</label><input type="number" min="0" id="fMaxOP" value="' + num(p.maxOutposts) + '"></div>'
+    + '</div>'
+    + '<div class="field"><label>Vigezo / Maelezo (Criteria / PO-PSM Remarks)</label>'
+      + '<textarea id="fPosCrit" placeholder="hiari">' + esc(p.criteria) + '</textarea></div>'
+    + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Ghairi</button>'
+    + '<button class="btn yellow" onclick="savePosition(' + (existing?"'"+existing.id+"'":'null') + ')">Hifadhi</button></div>'
+  );
+}
+function refreshPosSectionOptions(){
+  var divId = $('#fPosDiv').value;
+  var secSel = $('#fPosSec');
+  secSel.innerHTML = sectionsOf(divId).map(function(s){ return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('') || '<option value="">Hakuna Kitengo</option>';
+}
+function savePosition(positionId){
+  var divisionId = $('#fPosDiv').value;
+  var sectionId = $('#fPosSec').value;
+  var name = $('#fPosName').value.trim();
+  if(!divisionId || !sectionId){ toast('Chagua Idara na Kitengo.'); return; }
+  if(!name){ toast('Tafadhali jaza jina la Nafasi/Cheo.'); return; }
+  var payload = {
+    position: name,
+    activities: $('#fPosAct').value.trim(),
+    currentHQ: Math.max(0, num($('#fCurHQ').value)),
+    currentOutposts: Math.max(0, num($('#fCurOP').value)),
+    minHQ: Math.max(0, num($('#fMinHQ').value)),
+    minOutposts: Math.max(0, num($('#fMinOP').value)),
+    maxHQ: Math.max(0, num($('#fMaxHQ').value)),
+    maxOutposts: Math.max(0, num($('#fMaxOP').value)),
+    criteria: $('#fPosCrit').value.trim()
+  };
+  if(positionId){
+    var ctx = findPositionCtx(positionId);
+    if(ctx.section.id !== sectionId){
+      ctx.section.positions = ctx.section.positions.filter(function(p){ return p.id !== positionId; });
+      var newSec = findSection(divisionId, sectionId);
+      newSec.positions.push(Object.assign({id:positionId}, payload));
+    } else {
+      Object.assign(ctx.position, payload);
+    }
+  } else {
+    findSection(divisionId, sectionId).positions.push(Object.assign({id:uid('pos')}, payload));
+  }
+  jbl1Filter.divisionId = divisionId; jbl1Filter.sectionId = sectionId;
+  save(); closeModal(); route(); toast('Nafasi imehifadhiwa.');
+}
+function deletePosition(positionId){
+  var ctx = findPositionCtx(positionId);
+  if(!ctx) return;
+  if(!confirm('Futa nafasi "' + ctx.position.position + '"?')) return;
+  ctx.section.positions = ctx.section.positions.filter(function(p){ return p.id !== positionId; });
+  save(); route(); toast('Nafasi imefutwa.');
+}
+
+/* =========================================================================
+   PAGE: JBL FOMU 2  (Section summary - auto)
+   ========================================================================= */
+var jbl2Filter = {divisionId:'', sectionId:''};
+function renderJBL2(mount){
+  if(!DB.divisions.length){ mount.innerHTML = emptyOrgCard(); return; }
+  if(!jbl2Filter.divisionId || !findDivision(jbl2Filter.divisionId)) jbl2Filter.divisionId = DB.divisions[0].id;
+  var secs = sectionsOf(jbl2Filter.divisionId);
+  if(!secs.find(function(s){ return s.id === jbl2Filter.sectionId; })) jbl2Filter.sectionId = secs.length ? secs[0].id : '';
+  var divOpts = DB.divisions.map(function(d){ return '<option value="' + d.id + '"' + (d.id===jbl2Filter.divisionId?' selected':'') + '>' + esc(d.name) + '</option>'; }).join('');
+  var secOpts = secs.map(function(s){ return '<option value="' + s.id + '"' + (s.id===jbl2Filter.sectionId?' selected':'') + '>' + esc(s.name) + '</option>'; }).join('');
+  var section = jbl2Filter.sectionId ? findSection(jbl2Filter.divisionId, jbl2Filter.sectionId) : null;
+
+  var html = '<div class="card"><div class="toolbar">'
+    + '<div class="field" style="min-width:260px;margin-bottom:0"><label>Idara (Division)</label>'
+      + '<select onchange="jbl2Filter.divisionId=this.value; jbl2Filter.sectionId=\'\'; route()">' + divOpts + '</select></div>'
+    + '<div class="field" style="min-width:260px;margin-bottom:0"><label>Kitengo (Section)</label>'
+      + (secs.length ? '<select onchange="jbl2Filter.sectionId=this.value; route()">' + secOpts + '</select>' : '<select disabled><option>Hakuna Kitengo</option></select>') + '</div>'
+    + '<button class="btn ghost" ' + (section && section.positions.length?'':'disabled') + ' onclick="printJBL2(\'' + jbl2Filter.divisionId + '\',\'' + jbl2Filter.sectionId + '\')">Chapisha JBL FOMU 2</button>'
+    + '</div>';
+
+  if(!section || !section.positions.length){
+    html += '<div class="empty">Hakuna takwimu za kuonyesha. Jaza kwanza JBL FOMU 1 kwa Kitengo hiki.</div>';
+  } else {
+    html += renderAggTable(aggregateByPosition(section.positions));
+    html += '<p class="muted small" style="margin-top:10px">Jedwali hili linatokana moja kwa moja na kumbukumbu za JBL FOMU 1 za Kitengo "' + esc(section.name) + '".</p>';
+  }
+  html += '</div>';
+  mount.innerHTML = html;
+}
+function emptyOrgCard(){
+  return '<div class="card"><div class="empty">Bado hakuna Idara/Kitengo. Nenda kwenye "Muundo wa Taasisi" kuanza.'
+    + '<br><br><a class="btn yellow" href="#/muundo">Nenda Muundo wa Taasisi</a></div></div>';
+}
+/* Layout mirrors the official JBL FORM NO. 2/3/4 (per FINAL_JBL_FORM_NO._4.xlsx):
+   SN | CURRENT AS PER ACTUAL ESTABLISHMENT (Position, HQ, Out Posts) |
+   PROPOSED BY MANAGEMENT (Position, Min HQ, Min Out Posts, Max HQ, Max Out Posts) | PO REMARKS */
+function renderAggTable(agg){
+  var t = totals(agg);
+  var html = '<div class="tbl-wrap"><table><thead>'
+    + '<tr>'
+      + '<th rowspan="3" style="width:34px">S/N</th>'
+      + '<th colspan="3">CURRENT AS PER ACTUAL ESTABLISHMENT</th>'
+      + '<th colspan="5">PROPOSED BY MANAGEMENT</th>'
+      + '<th rowspan="3">PO REMARKS</th>'
+    + '</tr>'
+    + '<tr>'
+      + '<th rowspan="2">POSITION/DESIGNATION</th>'
+      + '<th colspan="2">NUMBER OF POSTS</th>'
+      + '<th rowspan="2">POSITION/DESIGNATION</th>'
+      + '<th colspan="2">MINIMUM NUMBER OF POSTS</th>'
+      + '<th colspan="2">MAXIMUM NUMBER OF POSTS</th>'
+    + '</tr>'
+    + '<tr><th>HQ</th><th>OUT POSTS</th><th>HQ</th><th>OUT POSTS</th><th>HQ</th><th>OUT POSTS</th></tr>'
+    + '</thead><tbody>';
+  agg.forEach(function(g, i){
+    html += '<tr><td class="center">' + (i+1) + '</td>'
+      + '<td><b>' + esc(g.position) + '</b></td>'
+      + '<td class="num">' + g.currentHQ + '</td><td class="num">' + g.currentOutposts + '</td>'
+      + '<td><b>' + esc(g.position) + '</b></td>'
+      + '<td class="num">' + g.minHQ + '</td><td class="num">' + g.minOutposts + '</td>'
+      + '<td class="num">' + g.maxHQ + '</td><td class="num">' + g.maxOutposts + '</td>'
+      + '<td class="small">' + esc(g.remarks) + '</td></tr>';
+  });
+  html += '<tr class="total-row"><td colspan="2">TOTAL</td>'
+    + '<td class="num">' + t.currentHQ + '</td><td class="num">' + t.currentOutposts + '</td><td></td>'
+    + '<td class="num">' + t.minHQ + '</td><td class="num">' + t.minOutposts + '</td>'
+    + '<td class="num">' + t.maxHQ + '</td><td class="num">' + t.maxOutposts + '</td><td></td></tr>';
+  html += '</tbody></table></div>';
+  html += grandTotalsFooter(t);
+  return html;
+}
+function grandTotalsFooter(t){
+  return '<div class="grand-footer">'
+    + '<div><b>Jumla ya Sasa (Current Total):</b> ' + (t.currentHQ + t.currentOutposts) + '</div>'
+    + '<div><b>Jumla ya Kiwango cha Chini (Minimum Proposed Total):</b> ' + (t.minHQ + t.minOutposts) + '</div>'
+    + '<div><b>Jumla ya Kiwango cha Juu (Maximum Proposed Total):</b> ' + (t.maxHQ + t.maxOutposts) + '</div>'
+    + '</div>';
+}
+
+/* =========================================================================
+   PAGE: JBL FOMU 3  (Division summary - auto)
+   ========================================================================= */
+var jbl3Filter = {divisionId:''};
+function renderJBL3(mount){
+  if(!DB.divisions.length){ mount.innerHTML = emptyOrgCard(); return; }
+  if(!jbl3Filter.divisionId || !findDivision(jbl3Filter.divisionId)) jbl3Filter.divisionId = DB.divisions[0].id;
+  var d = findDivision(jbl3Filter.divisionId);
+  var divOpts = DB.divisions.map(function(x){ return '<option value="' + x.id + '"' + (x.id===jbl3Filter.divisionId?' selected':'') + '>' + esc(x.name) + '</option>'; }).join('');
+  var rows = [];
+  d.sections.forEach(function(s){ s.positions.forEach(function(p){ rows.push(p); }); });
+
+  var html = '<div class="card"><div class="toolbar">'
+    + '<div class="field" style="min-width:320px;margin-bottom:0"><label>Idara (Division)</label>'
+      + '<select onchange="jbl3Filter.divisionId=this.value; route()">' + divOpts + '</select></div>'
+    + '<button class="btn ghost" ' + (rows.length?'':'disabled') + ' onclick="printJBL3(\'' + jbl3Filter.divisionId + '\')">Chapisha JBL FOMU 3</button>'
+    + '</div>';
+
+  if(!rows.length){
+    html += '<div class="empty">Hakuna takwimu za kuonyesha kwa Idara hii. Jaza kwanza JBL FOMU 1 kwa Vitengo vyake.</div>';
+  } else {
+    html += renderAggTable(aggregateByPosition(rows));
+    html += '<p class="muted small" style="margin-top:10px">Jedwali hili ni muhtasari wa Vitengo vyote ' + d.sections.length + ' vya Idara "' + esc(d.name) + '", linalotokana moja kwa moja na JBL FOMU 1.</p>';
+  }
+  html += '</div>';
+  mount.innerHTML = html;
+}
+
+/* =========================================================================
+   PAGE: JBL FOMU 4  (Department grand total - auto)
+   ========================================================================= */
+function renderJBL4(mount){
+  if(!DB.divisions.length){ mount.innerHTML = emptyOrgCard(); return; }
+  var allRows = allPositionsFlat();
+  var html = '<div class="card">'
+    + '<div class="toolbar"><button class="btn ghost" ' + (allRows.length?'':'disabled') + ' onclick="printJBL4()">Chapisha JBL FOMU 4</button></div>';
+  if(!allRows.length){
+    html += '<div class="empty">Hakuna takwimu bado. Jaza JBL FOMU 1.</div>';
+  } else {
+    html += renderAggTable(aggregateByPosition(allRows));
+    html += '<p class="muted small" style="margin-top:10px">Hii ndiyo "total sum summary" ya Idara nzima - jumla ya kila Nafasi/Cheo kutoka Idara na Vitengo vyote, inayotokana moja kwa moja na JBL FOMU 1.</p>';
+  }
+  html += '</div>';
+  mount.innerHTML = html;
+}
+
+/* =========================================================================
+   PAGE: DATA / SETTINGS
+   ========================================================================= */
+function renderData(mount){
+  var m = DB.meta;
+  var html = '<div class="card"><h3>Taarifa za Taasisi</h3>'
+    + '<div class="grid2">'
+      + '<div class="field"><label>Wizara (Ministry)</label><input type="text" id="mMinistry" value="' + esc(m.ministry) + '"></div>'
+      + '<div class="field"><label>Idara/Taasisi (Organisation)</label><input type="text" id="mOrg" value="' + esc(m.organisation) + '"></div>'
+      + '<div class="field"><label>Namba ya VOTE</label><input type="text" id="mVote" value="' + esc(m.vote) + '"></div>'
+      + '<div class="field"><label>Imeandaliwa na (Prepared By)</label><input type="text" id="mPrep" value="' + esc(m.preparedBy) + '"></div>'
+    + '</div>'
+    + '<button class="btn yellow" onclick="saveMeta()">Hifadhi Taarifa</button>'
+    + '<p class="muted small" style="margin-top:10px">Ilihifadhiwa mara ya mwisho: ' + (m.updatedAt ? new Date(m.updatedAt).toLocaleString('sw-TZ') : '-') + '</p>'
+    + '</div>'
+
+    + '<div class="card"><h3>Nakala ya Hifadhi (Backup)</h3>'
+    + '<p class="muted">Data yote ya mfumo huhifadhiwa ndani ya kivinjari chako (localStorage) kwenye kompyuta hii tu. '
+    + 'Pakua nakala ya data (Export) mara kwa mara ili kuepuka kupoteza taarifa endapo kivinjari kitafutwa data, na uweze kuihamishia kompyuta nyingine.</p>'
+    + '<div class="toolbar">'
+      + '<button class="btn ghost" onclick="exportData()">Pakua Data (Export JSON)</button>'
+      + '<button class="btn ghost" onclick="document.getElementById(\'importFile\').click()">Pakia Data (Import JSON)</button>'
+      + '<input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(this.files[0])">'
+      + '<button class="btn danger" onclick="resetData()">Futa Data Zote / Anza Upya</button>'
+    + '</div></div>';
+  mount.innerHTML = html;
+}
+function saveMeta(){
+  DB.meta.ministry = $('#mMinistry').value.trim();
+  DB.meta.organisation = $('#mOrg').value.trim();
+  DB.meta.vote = $('#mVote').value.trim();
+  DB.meta.preparedBy = $('#mPrep').value.trim();
+  save(); route(); toast('Taarifa za taasisi zimehifadhiwa.');
+}
+function exportData(){
+  var blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'JBL_TISD_data_' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Data imepakuliwa.');
+}
+function importData(file){
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var parsed = JSON.parse(reader.result);
+      if(!parsed || !parsed.divisions || !parsed.meta) throw new Error('bad');
+      if(!confirm('Kupakia faili hii kutabadilisha data yote iliyopo sasa. Endelea?')) return;
+      DB = parsed;
+      save(); route(); toast('Data imepakiwa kikamilifu.');
+    }catch(e){
+      toast('Faili si sahihi. Tafadhali chagua faili la JSON lililotolewa na mfumo huu.');
+    }
+  };
+  reader.readAsText(file);
+}
+function resetData(){
+  if(!confirm('Una uhakika unataka KUFUTA data yote na kuanza upya na mfano wa data (sample)? Hatua hii haiwezi kutenduliwa - pakua nakala kwanza ukihitaji.')) return;
+  DB = seed();
+  save(); route(); toast('Data imerudishwa kwenye mfano wa awali.');
+}
+
+/* =========================================================================
+   PRINT VIEWS
+   ========================================================================= */
+function letterheadHTML(formLabel, formName, metaRows){
+  return '<div class="letterhead">'
+    + '<div class="flag">JAMHURI YA MUUNGANO WA TANZANIA</div>'
+    + '<h4>' + esc(DB.meta.ministry) + '</h4>'
+    + '<h2>' + esc(DB.meta.organisation) + '</h2>'
+    + '<div class="form-title">' + esc(formLabel) + ' &mdash; ' + esc(formName) + '</div>'
+    + '</div>'
+    + '<div class="formmeta">' + metaRows + '</div>';
+}
+function metaRow(items){
+  return items.map(function(it){ return '<div><b>' + esc(it[0]) + ':</b> ' + esc(it[1] || '-') + '</div>'; }).join('');
+}
+function printFooter(){
+  return '<div class="printfoot">'
+    + '<div class="sig"><div class="line">Ilioandaliwa na (Prepared By): ' + esc(DB.meta.preparedBy || '') + '</div></div>'
+    + '<div class="sig"><div class="line">Imeidhinishwa na (Approved By)</div></div>'
+    + '</div>'
+    + '<div class="gen-note">Imetolewa na Mfumo wa JBL - TISD &middot; ' + fmtDate(new Date()) + '</div>';
+}
+function doPrint(html){
+  $('#printArea').innerHTML = html;
+  setTimeout(function(){ window.print(); }, 50);
+}
+
+function printJBL1(divisionId, sectionId){
+  var d = findDivision(divisionId), s = findSection(divisionId, sectionId);
+  if(!d || !s) return;
+  var html = letterheadHTML('JBL FOMU NA. 1', 'CHANZO CHA TAKWIMU (ACTIVITY & POST ANALYSIS FORM)',
+    metaRow([['VOTE', DB.meta.vote], ['IDARA/DIVISION', d.name], ['SEHEMU/SECTION', s.name], ['TAREHE', fmtDate(new Date())]]));
+  html += '<div class="tbl-wrap"><table><thead><tr>'
+    + '<th style="width:30px">S/N</th><th>Majukumu (Activities Undertaken)</th><th>Nafasi/Cheo (Position/Designation)</th>'
+    + '<th class="num">Sasa HQ</th><th class="num">Sasa Nje</th><th class="num">Chini HQ</th><th class="num">Chini Nje</th>'
+    + '<th class="num">Juu HQ</th><th class="num">Juu Nje</th><th>Vigezo (Criteria)</th></tr></thead><tbody>';
+  s.positions.forEach(function(p, i){
+    html += '<tr><td class="center">' + (i+1) + '</td><td class="small">' + nl2br(p.activities) + '</td><td><b>' + esc(p.position) + '</b></td>'
+      + '<td class="num">' + num(p.currentHQ) + '</td><td class="num">' + num(p.currentOutposts) + '</td>'
+      + '<td class="num">' + num(p.minHQ) + '</td><td class="num">' + num(p.minOutposts) + '</td>'
+      + '<td class="num">' + num(p.maxHQ) + '</td><td class="num">' + num(p.maxOutposts) + '</td>'
+      + '<td class="small">' + nl2br(p.criteria) + '</td></tr>';
+  });
+  var t = withTotal(totals(s.positions));
+  html += '<tr class="total-row"><td colspan="3">JUMLA</td><td class="num">' + t.currentHQ + '</td><td class="num">' + t.currentOutposts + '</td>'
+    + '<td class="num">' + t.minHQ + '</td><td class="num">' + t.minOutposts + '</td><td class="num">' + t.maxHQ + '</td><td class="num">' + t.maxOutposts + '</td><td></td></tr>';
+  html += '</tbody></table></div>' + printFooter();
+  doPrint(html);
+}
+function printAggForm(formLabel, formName, metaHtml, agg, note){
+  var html = letterheadHTML(formLabel, formName, metaHtml);
+  html += renderAggTable(agg);
+  if(note) html += '<p class="small" style="margin-top:8px">' + esc(note) + '</p>';
+  html += printFooter();
+  doPrint(html);
+}
+function printJBL2(divisionId, sectionId){
+  var d = findDivision(divisionId), s = findSection(divisionId, sectionId);
+  if(!d || !s) return;
+  printAggForm('JBL FOMU NA. 2', 'MUHTASARI WA KITENGO (POST MANAGEMENT STAFFING LEVEL OF SECTION)',
+    metaRow([['VOTE', DB.meta.vote], ['IDARA/DIVISION', d.name], ['SEHEMU/SECTION', s.name], ['TAREHE', fmtDate(new Date())]]),
+    aggregateByPosition(s.positions));
+}
+function printJBL3(divisionId){
+  var d = findDivision(divisionId);
+  if(!d) return;
+  var rows = [];
+  d.sections.forEach(function(s){ s.positions.forEach(function(p){ rows.push(p); }); });
+  printAggForm('JBL FOMU NA. 3', 'MUHTASARI WA IDARA (POST MANAGEMENT STAFFING LEVEL OF DIVISION)',
+    metaRow([['VOTE', DB.meta.vote], ['IDARA/DIVISION', d.name], ['VITENGO', d.sections.length + ' Sections'], ['TAREHE', fmtDate(new Date())]]),
+    aggregateByPosition(rows));
+}
+function printJBL4(){
+  printAggForm('JBL FOMU NA. 4', 'JUMLA KUU YA IDARA NZIMA (DEPARTMENT GRAND TOTAL)',
+    metaRow([['VOTE', DB.meta.vote], ['ORGANISATION', DB.meta.organisation], ['TAREHE', fmtDate(new Date())]]),
+    aggregateByPosition(allPositionsFlat()),
+    'Jedwali hili ni jumla ya kila Nafasi/Cheo kutoka Idara na Vitengo vyote (total sum summary).');
+}
+
+/* =========================================================================
+   BOOT
+   ========================================================================= */
+load();
+refreshOrgLine();
+route();
+</script>
+</body>
+</html>
