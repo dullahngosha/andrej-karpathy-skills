@@ -102,9 +102,7 @@ textarea{resize:vertical;min-height:60px}
 .secrow .cnt{color:var(--muted);font-size:12px;margin-left:8px}
 .actionsrow{display:flex;gap:6px}
 
-.tabs{display:flex;gap:4px;border-bottom:2px solid var(--border);margin-bottom:16px;flex-wrap:wrap}
-.tabs button{background:none;border:none;padding:10px 16px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
-.tabs button.active{color:var(--navy);border-bottom-color:var(--yellow)}
+.grand-footer{margin-top:10px;display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;background:#eef2f7;padding:10px 14px;border-radius:8px}
 
 .letterhead{text-align:center;margin-bottom:12px}
 .letterhead .flag{font-size:11px;letter-spacing:1.5px;color:#333;font-weight:700}
@@ -761,28 +759,50 @@ function emptyOrgCard(){
   return '<div class="card"><div class="empty">Bado hakuna Idara/Kitengo. Nenda kwenye "Muundo wa Taasisi" kuanza.'
     + '<br><br><a class="btn yellow" href="#/muundo">Nenda Muundo wa Taasisi</a></div></div>';
 }
+/* Layout mirrors the official JBL FORM NO. 2/3/4 (per FINAL_JBL_FORM_NO._4.xlsx):
+   SN | CURRENT AS PER ACTUAL ESTABLISHMENT (Position, HQ, Out Posts) |
+   PROPOSED BY MANAGEMENT (Position, Min HQ, Min Out Posts, Max HQ, Max Out Posts) | PO REMARKS */
 function renderAggTable(agg){
-  var t = withTotal(totals(agg));
-  var html = '<div class="tbl-wrap"><table><thead><tr>'
-    + '<th style="width:34px">S/N</th><th>Nafasi/Cheo (Position/Designation)</th>'
-    + '<th class="num">Sasa HQ</th><th class="num">Sasa Nje</th><th class="num">Sasa Jumla</th>'
-    + '<th class="num">Chini HQ</th><th class="num">Chini Nje</th><th class="num">Chini Jumla</th>'
-    + '<th class="num">Juu HQ</th><th class="num">Juu Nje</th><th class="num">Juu Jumla</th>'
-    + '<th>Maelezo (Remarks)</th>'
-    + '</tr></thead><tbody>';
+  var t = totals(agg);
+  var html = '<div class="tbl-wrap"><table><thead>'
+    + '<tr>'
+      + '<th rowspan="3" style="width:34px">S/N</th>'
+      + '<th colspan="3">CURRENT AS PER ACTUAL ESTABLISHMENT</th>'
+      + '<th colspan="5">PROPOSED BY MANAGEMENT</th>'
+      + '<th rowspan="3">PO REMARKS</th>'
+    + '</tr>'
+    + '<tr>'
+      + '<th rowspan="2">POSITION/DESIGNATION</th>'
+      + '<th colspan="2">NUMBER OF POSTS</th>'
+      + '<th rowspan="2">POSITION/DESIGNATION</th>'
+      + '<th colspan="2">MINIMUM NUMBER OF POSTS</th>'
+      + '<th colspan="2">MAXIMUM NUMBER OF POSTS</th>'
+    + '</tr>'
+    + '<tr><th>HQ</th><th>OUT POSTS</th><th>HQ</th><th>OUT POSTS</th><th>HQ</th><th>OUT POSTS</th></tr>'
+    + '</thead><tbody>';
   agg.forEach(function(g, i){
-    html += '<tr><td class="center">' + (i+1) + '</td><td><b>' + esc(g.position) + '</b></td>'
-      + '<td class="num">' + g.currentHQ + '</td><td class="num">' + g.currentOutposts + '</td><td class="num">' + g.currentTotal + '</td>'
-      + '<td class="num">' + g.minHQ + '</td><td class="num">' + g.minOutposts + '</td><td class="num">' + g.minTotal + '</td>'
-      + '<td class="num">' + g.maxHQ + '</td><td class="num">' + g.maxOutposts + '</td><td class="num">' + g.maxTotal + '</td>'
+    html += '<tr><td class="center">' + (i+1) + '</td>'
+      + '<td><b>' + esc(g.position) + '</b></td>'
+      + '<td class="num">' + g.currentHQ + '</td><td class="num">' + g.currentOutposts + '</td>'
+      + '<td><b>' + esc(g.position) + '</b></td>'
+      + '<td class="num">' + g.minHQ + '</td><td class="num">' + g.minOutposts + '</td>'
+      + '<td class="num">' + g.maxHQ + '</td><td class="num">' + g.maxOutposts + '</td>'
       + '<td class="small">' + esc(g.remarks) + '</td></tr>';
   });
-  html += '<tr class="total-row"><td colspan="2">JUMLA (TOTAL)</td>'
-    + '<td class="num">' + t.currentHQ + '</td><td class="num">' + t.currentOutposts + '</td><td class="num">' + t.currentTotal + '</td>'
-    + '<td class="num">' + t.minHQ + '</td><td class="num">' + t.minOutposts + '</td><td class="num">' + t.minTotal + '</td>'
-    + '<td class="num">' + t.maxHQ + '</td><td class="num">' + t.maxOutposts + '</td><td class="num">' + t.maxTotal + '</td><td></td></tr>';
+  html += '<tr class="total-row"><td colspan="2">TOTAL</td>'
+    + '<td class="num">' + t.currentHQ + '</td><td class="num">' + t.currentOutposts + '</td><td></td>'
+    + '<td class="num">' + t.minHQ + '</td><td class="num">' + t.minOutposts + '</td>'
+    + '<td class="num">' + t.maxHQ + '</td><td class="num">' + t.maxOutposts + '</td><td></td></tr>';
   html += '</tbody></table></div>';
+  html += grandTotalsFooter(t);
   return html;
+}
+function grandTotalsFooter(t){
+  return '<div class="grand-footer">'
+    + '<div><b>Jumla ya Sasa (Current Total):</b> ' + (t.currentHQ + t.currentOutposts) + '</div>'
+    + '<div><b>Jumla ya Kiwango cha Chini (Minimum Proposed Total):</b> ' + (t.minHQ + t.minOutposts) + '</div>'
+    + '<div><b>Jumla ya Kiwango cha Juu (Maximum Proposed Total):</b> ' + (t.maxHQ + t.maxOutposts) + '</div>'
+    + '</div>';
 }
 
 /* =========================================================================
@@ -816,41 +836,16 @@ function renderJBL3(mount){
 /* =========================================================================
    PAGE: JBL FOMU 4  (Department grand total - auto)
    ========================================================================= */
-var jbl4Tab = 'idara';
 function renderJBL4(mount){
   if(!DB.divisions.length){ mount.innerHTML = emptyOrgCard(); return; }
+  var allRows = allPositionsFlat();
   var html = '<div class="card">'
-    + '<div class="tabs">'
-      + '<button class="' + (jbl4Tab==='idara'?'active':'') + '" onclick="jbl4Tab=\'idara\'; route()">Muhtasari wa Idara Zote</button>'
-      + '<button class="' + (jbl4Tab==='nafasi'?'active':'') + '" onclick="jbl4Tab=\'nafasi\'; route()">Jumla ya Nafasi Zote (kwa Cheo)</button>'
-    + '</div>';
-
-  if(jbl4Tab === 'idara'){
-    var perDiv = DB.divisions.map(function(d){
-      var rows = [];
-      d.sections.forEach(function(s){ s.positions.forEach(function(p){ rows.push(p); }); });
-      return {name:d.name, t: withTotal(totals(rows))};
-    });
-    var grand = withTotal(totals(allPositionsFlat()));
-    html += '<div class="toolbar"><button class="btn ghost" onclick="printJBL4Idara()">Chapisha Muhtasari wa Idara</button></div>';
-    html += '<div class="tbl-wrap"><table><thead><tr><th style="width:34px">S/N</th><th>Idara (Division/Unit)</th>'
-      + '<th class="num">Nafasi za Sasa (Current)</th><th class="num">Kiwango cha Chini Kinachopendekezwa</th><th class="num">Kiwango cha Juu Kinachopendekezwa</th></tr></thead><tbody>';
-    perDiv.forEach(function(x, i){
-      html += '<tr><td class="center">' + (i+1) + '</td><td><b>' + esc(x.name) + '</b></td>'
-        + '<td class="num">' + x.t.currentTotal + '</td><td class="num">' + x.t.minTotal + '</td><td class="num">' + x.t.maxTotal + '</td></tr>';
-    });
-    html += '<tr class="total-row"><td colspan="2">JUMLA KUU (GRAND TOTAL)</td>'
-      + '<td class="num">' + grand.currentTotal + '</td><td class="num">' + grand.minTotal + '</td><td class="num">' + grand.maxTotal + '</td></tr>';
-    html += '</tbody></table></div>';
+    + '<div class="toolbar"><button class="btn ghost" ' + (allRows.length?'':'disabled') + ' onclick="printJBL4()">Chapisha JBL FOMU 4</button></div>';
+  if(!allRows.length){
+    html += '<div class="empty">Hakuna takwimu bado. Jaza JBL FOMU 1.</div>';
   } else {
-    var allRows = allPositionsFlat();
-    html += '<div class="toolbar"><button class="btn ghost" ' + (allRows.length?'':'disabled') + ' onclick="printJBL4Nafasi()">Chapisha Jumla ya Nafasi Zote</button></div>';
-    if(!allRows.length){
-      html += '<div class="empty">Hakuna takwimu bado. Jaza JBL FOMU 1.</div>';
-    } else {
-      html += renderAggTable(aggregateByPosition(allRows));
-      html += '<p class="muted small" style="margin-top:10px">Hii ndiyo "total sum summary" ya Idara nzima - jumla ya kila Nafasi/Cheo kutoka Idara na Vitengo vyote, inayotokana moja kwa moja na JBL FOMU 1.</p>';
-    }
+    html += renderAggTable(aggregateByPosition(allRows));
+    html += '<p class="muted small" style="margin-top:10px">Hii ndiyo "total sum summary" ya Idara nzima - jumla ya kila Nafasi/Cheo kutoka Idara na Vitengo vyote, inayotokana moja kwa moja na JBL FOMU 1.</p>';
   }
   html += '</div>';
   mount.innerHTML = html;
@@ -992,28 +987,8 @@ function printJBL3(divisionId){
     metaRow([['VOTE', DB.meta.vote], ['IDARA/DIVISION', d.name], ['VITENGO', d.sections.length + ' Sections'], ['TAREHE', fmtDate(new Date())]]),
     aggregateByPosition(rows));
 }
-function printJBL4Idara(){
-  var perDiv = DB.divisions.map(function(d){
-    var rows = [];
-    d.sections.forEach(function(s){ s.positions.forEach(function(p){ rows.push(p); }); });
-    return {name:d.name, t: withTotal(totals(rows))};
-  });
-  var grand = withTotal(totals(allPositionsFlat()));
-  var html = letterheadHTML('JBL FOMU NA. 4', 'JUMLA KUU YA IDARA NZIMA (DEPARTMENT GRAND TOTAL) - MUHTASARI WA IDARA',
-    metaRow([['VOTE', DB.meta.vote], ['ORGANISATION', DB.meta.organisation], ['IDADI YA IDARA', DB.divisions.length], ['TAREHE', fmtDate(new Date())]]));
-  html += '<div class="tbl-wrap"><table><thead><tr><th style="width:30px">S/N</th><th>Idara (Division/Unit)</th>'
-    + '<th class="num">Nafasi za Sasa</th><th class="num">Chini Kinachopendekezwa</th><th class="num">Juu Kinachopendekezwa</th></tr></thead><tbody>';
-  perDiv.forEach(function(x, i){
-    html += '<tr><td class="center">' + (i+1) + '</td><td><b>' + esc(x.name) + '</b></td>'
-      + '<td class="num">' + x.t.currentTotal + '</td><td class="num">' + x.t.minTotal + '</td><td class="num">' + x.t.maxTotal + '</td></tr>';
-  });
-  html += '<tr class="total-row"><td colspan="2">JUMLA KUU (GRAND TOTAL)</td>'
-    + '<td class="num">' + grand.currentTotal + '</td><td class="num">' + grand.minTotal + '</td><td class="num">' + grand.maxTotal + '</td></tr>';
-  html += '</tbody></table></div>' + printFooter();
-  doPrint(html);
-}
-function printJBL4Nafasi(){
-  printAggForm('JBL FOMU NA. 4', 'JUMLA KUU YA IDARA NZIMA (DEPARTMENT GRAND TOTAL) - KWA KILA NAFASI/CHEO',
+function printJBL4(){
+  printAggForm('JBL FOMU NA. 4', 'JUMLA KUU YA IDARA NZIMA (DEPARTMENT GRAND TOTAL)',
     metaRow([['VOTE', DB.meta.vote], ['ORGANISATION', DB.meta.organisation], ['TAREHE', fmtDate(new Date())]]),
     aggregateByPosition(allPositionsFlat()),
     'Jedwali hili ni jumla ya kila Nafasi/Cheo kutoka Idara na Vitengo vyote (total sum summary).');
