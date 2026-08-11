@@ -1,6 +1,6 @@
 ---
 name: karpathy-guidelines
-description: Behavioral guidelines to reduce common LLM coding mistakes. Use when writing, reviewing, or refactoring code to avoid overcomplication, make surgical changes, surface assumptions, and define verifiable success criteria.
+description: Behavioral guidelines to reduce common LLM coding mistakes. Use when writing, reviewing, or refactoring code to avoid overcomplication, make surgical changes, surface assumptions, define verifiable success criteria, and self-check the diff before calling it done.
 license: MIT
 ---
 
@@ -19,6 +19,7 @@ Before implementing:
 - If multiple interpretations exist, present them - don't pick silently.
 - If a simpler approach exists, say so. Push back when warranted.
 - If something is unclear, stop. Name what's confusing. Ask.
+- For high-stakes or hard-to-reverse decisions, name what's reversible vs. not, and state the strongest case against your approach - not just for it.
 
 ## 2. Simplicity First
 
@@ -65,3 +66,16 @@ For multi-step tasks, state a brief plan:
 ```
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+## 5. Self-Check Before Done
+
+**Before calling a task complete, catch your own slop.**
+
+Read your diff against these questions:
+- Does every changed line trace to the request? (unrelated renames, formatting, or "cleanup" = no)
+- Any single-use abstraction, unused flexibility, or error handling for impossible cases?
+- Any comment explaining *what* instead of *why*?
+- Any assumption you made but didn't say out loud?
+- Does it actually meet the success criteria you defined?
+
+If yes to any of these, fix it before reporting done - not after the user notices.

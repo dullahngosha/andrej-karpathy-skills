@@ -495,6 +495,51 @@ def sort_scores(scores):
 
 ---
 
+## 5. Self-Check Before Done
+
+### Example 1: Shipping Without Rereading the Diff
+
+**User Request:** "Add a `retry_count` field to the Order model and use it in the retry logic."
+
+**❌ What LLMs Do (Report Done Immediately)**
+
+```python
+class Order:
+    def __init__(self, id, retry_count=0):
+        self.id = id
+        self.retry_count = retry_count
+        self.status = "pending"  # renamed from "state" while here
+
+def retry_order(order):
+    order.retry_count += 1
+    return order.retry_count < 3
+```
+
+"Done! Added `retry_count` and wired it into `retry_order`."
+*(Never mentions the unrelated `state` → `status` rename, or that nothing confirms the retry limit actually works.)*
+
+**✅ What Should Happen (Self-Check Against the Diff)**
+
+```python
+class Order:
+    def __init__(self, id, retry_count=0):
+        self.id = id
+        self.retry_count = retry_count
+        self.state = "pending"  # unchanged - not part of this request
+
+def retry_order(order):
+    order.retry_count += 1
+    return order.retry_count < 3
+```
+
+Self-check before reporting done:
+- Diff only touches `retry_count` and `retry_order` → the unrelated `state` rename is reverted.
+- Success criteria was "use it in the retry logic" → verify: a test confirms `retry_order` stops after 3 attempts.
+
+"Done. Added `retry_count`, used it in `retry_order` (caps at 3 attempts), verified with a new test. No other changes."
+
+---
+
 ## Anti-Patterns Summary
 
 | Principle | Anti-Pattern | Fix |
@@ -503,6 +548,7 @@ def sort_scores(scores):
 | Simplicity First | Strategy pattern for single discount calculation | One function until complexity is actually needed |
 | Surgical Changes | Reformats quotes, adds type hints while fixing bug | Only change lines that fix the reported issue |
 | Goal-Driven | "I'll review and improve the code" | "Write test for bug X → make it pass → verify no regressions" |
+| Self-Check Before Done | Reports "done" without rereading the diff | Recheck the diff against the other four principles first |
 
 ## Key Insight
 
