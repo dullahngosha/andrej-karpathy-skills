@@ -20,7 +20,7 @@ From Andrej's post:
 
 ## The Solution
 
-Four principles in one file that directly address these issues:
+Five principles in one file that directly address these issues:
 
 | Principle | Addresses |
 |-----------|-----------|
@@ -28,8 +28,9 @@ Four principles in one file that directly address these issues:
 | **Simplicity First** | Overcomplication, bloated abstractions |
 | **Surgical Changes** | Orthogonal edits, touching code you shouldn't |
 | **Goal-Driven Execution** | Leverage through tests-first, verifiable success criteria |
+| **Self-Check Before Done** | Slop that ships because no one looked twice |
 
-## The Four Principles in Detail
+## The Five Principles in Detail
 
 ### 1. Think Before Coding
 
@@ -41,6 +42,7 @@ LLMs often pick an interpretation silently and run with it. This principle force
 - **Present multiple interpretations** — Don't pick silently when ambiguity exists
 - **Push back when warranted** — If a simpler approach exists, say so
 - **Stop when confused** — Name what's unclear and ask for clarification
+- **Weigh reversibility** — For high-stakes or hard-to-reverse decisions, name what's reversible vs. not, and argue against your own approach before committing to it
 
 ### 2. Simplicity First
 
@@ -96,13 +98,27 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let the LLM loop independently. Weak criteria ("make it work") require constant clarification.
 
+### 5. Self-Check Before Done
+
+**Before calling a task complete, catch your own slop.**
+
+Read the diff against these questions before reporting done:
+
+- Does every changed line trace to the request? (unrelated renames, formatting, or "cleanup" = no)
+- Any single-use abstraction, unused flexibility, or error handling for impossible cases?
+- Any comment explaining *what* instead of *why*?
+- Any assumption made but not said out loud?
+- Does it actually meet the success criteria defined in step 4?
+
+If yes to any of these, fix it before reporting done — not after the user notices.
+
 ## Install
 
 **Option A: Claude Code Plugin (recommended)**
 
 From within Claude Code, first add the marketplace:
 ```
-/plugin marketplace add forrestchang/andrej-karpathy-skills
+/plugin marketplace add dullahngosha/andrej-karpathy-skills
 ```
 
 Then install the plugin:
@@ -116,13 +132,13 @@ This installs the guidelines as a Claude Code plugin, making the skill available
 
 New project:
 ```bash
-curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md
+curl -o CLAUDE.md https://raw.githubusercontent.com/dullahngosha/andrej-karpathy-skills/main/CLAUDE.md
 ```
 
 Existing project (append):
 ```bash
 echo "" >> CLAUDE.md
-curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
+curl https://raw.githubusercontent.com/dullahngosha/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
 ```
 
 ## Using with Cursor
